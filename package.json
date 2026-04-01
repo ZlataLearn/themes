@@ -19,6 +19,6 @@
   },
   "homepage": "https://github.com/ZlataLearn/themes#readme",
   "dependencies": {
-    "glob": "^7.1.6"
+    "glob": "^13.0.6"
   }
 }
