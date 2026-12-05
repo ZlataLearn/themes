@@ -342,34 +342,49 @@ function SearchInput({ name, ref }) {
 }
 ```
 
-Используй ref для фокуса, измерений и сторонних виджетов. Данные, от которых зависит JSX, храни в state. Для значения, нужного целому поддереву, остаётся `useContext`. Современная короткая запись провайдера — `<ThemeContext value={theme}>`. [Ref как проп](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop) · [Контекст](https://react.dev/reference/react/createContext)
+Используй ref для фокуса, измерений и сторонних виджетов. Ref на явном `<Fragment>` даёт доступ к группе элементов без дополнительной DOM-обёртки. Данные, от которых зависит JSX, храни в state. Для значения, нужного целому поддереву, остаётся `useContext`. Современная короткая запись провайдера — `<ThemeContext value={theme}>`. [Ref как проп](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop) · [`Fragment`](https://react.dev/reference/react/Fragment) · [Контекст](https://react.dev/reference/react/createContext)
 
 ### Анимировать смену содержимого
 
-`<ViewTransition>` удобен, когда важно показать связь между прежним и новым содержимым. Кнопка в примере остаётся на месте и сохраняет фокус, а смену превью можно анимировать. `startTransition` отмечает обновление, от которого должна начаться анимация.
+Представь карточку заметки с кнопкой «Показать подробности». При обычном обновлении дополнительный абзац появляется сразу и карточка скачком меняет высоту. С `<ViewTransition>` браузер плавно переходит от вида карточки до клика к виду после клика. Так легче увидеть, что раскрылась та же заметка.
+
+1. **`setExpanded` меняет содержимое.** Дополнительный абзац появляется или исчезает по обычному условию в JSX.
+2. **`startTransition` помечает это обновление.** React получает сигнал, что обновление может запустить анимацию. `<ViewTransition>` отмечает часть интерфейса, которая участвует в переходе.
+3. **Браузер анимирует два снимка.** React запускает браузерный View Transition API. Браузер фиксирует старый и новый вид карточки, плавно сменяет их и сглаживает изменение размеров. Абзац может исчезнуть из DOM сразу, а его старый вид ещё на мгновение останется в анимации. [Как работает `ViewTransition`](https://react.dev/reference/react/ViewTransition)
 
 ```jsx
-import { startTransition, useState, ViewTransition } from 'react';
+import { startTransition, useId, useState, ViewTransition } from 'react';
 
 function Preview() {
-  const [compact, setCompact] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const previewId = useId();
+
+  function toggleDetails() {
+    startTransition(() => setExpanded(current => !current));
+  }
 
   return (
     <>
-      <button type="button" onClick={() => startTransition(() => setCompact(value => !value))}>
-        Сменить вид
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={previewId}
+        onClick={toggleDetails}
+      >
+        {expanded ? 'Скрыть подробности' : 'Показать подробности'}
       </button>
       <ViewTransition>
-        <p key={compact ? 'compact' : 'full'}>
-          {compact ? 'Краткий вид' : 'Полный вид'}
-        </p>
+        <article id={previewId}>
+          <h3>План на пятницу</h3>
+          {expanded && <p>Проверить черновик и отправить его команде.</p>}
+        </article>
       </ViewTransition>
     </>
   );
 }
 ```
 
-При отсутствии браузерного View Transition API кнопка всё равно переключает вид. Для пользователей, предпочитающих меньше движения, можно отключить анимацию через CSS.
+Кнопка находится за пределами анимируемой карточки и сохраняет фокус. Если убрать только обёртку `<ViewTransition>`, кнопка продолжит работать, а карточка переключится без анимации. В браузере без View Transition API результат будет таким же. Для пользователей, предпочитающих меньше движения, отключи анимацию через CSS.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -381,7 +396,7 @@ function Preview() {
 }
 ```
 
-Если одна операция фокуса относится к группе элементов, ref на явном `<Fragment>` даёт доступ к группе без дополнительной DOM-обёртки. [`ViewTransition`](https://react.dev/reference/react/ViewTransition) · [`Fragment`](https://react.dev/reference/react/Fragment)
+Тот же приём подходит для переключения между списком и сеткой или между кратким и подробным видом. Для простого изменения цвета кнопки при наведении достаточно обычного CSS `transition`. [Стилизация переходов в React](https://react.dev/reference/react/ViewTransition#styling-view-transitions)
 
 ## Как обновить проект с React 16.8
 
