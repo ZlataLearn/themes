@@ -18,15 +18,11 @@
   - [Тяжёлый список рядом с полем ввода](#тяжёлый-список-рядом-с-полем-ввода)
   - [Что видно у Suspense и при гидратации](#что-видно-у-suspense-и-при-гидратации)
   - [Подписаться на значение вне React](#подписаться-на-значение-вне-react)
-- [React 19 — формы, загрузка данных и переходы](#react-19--формы-загрузка-данных-и-переходы)
-  - [Сохранить заметку и обработать отказ](#сохранить-заметку-и-обработать-отказ)
-  - [Показать изменение сразу и снять его при ошибке](#показать-изменение-сразу-и-снять-его-при-ошибке)
-  - [Показать заглушку, пока данные загружаются](#показать-заглушку-пока-данные-загружаются)
-  - [Передать ref через компонент](#передать-ref-через-компонент)
-  - [React 19.1: найти, где создан элемент](#react-191-найти-где-создан-элемент)
-  - [Когда черновик сохраняется, а когда сбрасывается](#когда-черновик-сохраняется-а-когда-сбрасывается)
-  - [Как прочитать актуальные данные без переподписки](#как-прочитать-актуальные-данные-без-переподписки)
-  - [Анимировать смену содержимого](#анимировать-смену-содержимого)
+- [React 19 — изменения по версиям](#react-19--изменения-по-версиям)
+  - [React 19.0 — Actions, refs и React DOM](#react-190--actions-refs-и-react-dom)
+  - [React 19.1 — отладка и изменения React DOM](#react-191--отладка-и-изменения-react-dom)
+  - [React 19.2 — скрытые деревья, эффекты и профилирование](#react-192--скрытые-деревья-эффекты-и-профилирование)
+  - [React 19.3 — переходы, refs на фрагментах и Trusted Types](#react-193--переходы-refs-на-фрагментах-и-trusted-types)
 - [Изменения в процессе рендера и в движке](#изменения-в-процессе-рендера-и-в-движке)
 - [Новые хуки](#новые-хуки)
 - [Когда появились эти возможности](#когда-появились-эти-возможности)
@@ -296,312 +292,69 @@ function ConnectionStatus() {
 
 Сервер и первый клиентский рендер при гидратации используют один снимок `null`. Затем React считывает значение браузера. `navigator.onLine` годится как подсказка о подключении. Ошибку запроса к конкретному серверу всё равно обрабатывай отдельно. Если снимок хранилища — объект, возвращай ту же ссылку до изменения данных. [`useSyncExternalStore`](https://react.dev/reference/react/useSyncExternalStore) · [Ограничения `navigator.onLine`](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine)
 
-## React 19 — формы, загрузка данных и переходы
+## React 19 — изменения по версиям
 
-### Сохранить заметку и обработать отказ
+### React 19.0 — Actions, refs и React DOM
 
-Передай функцию в `<form action={submit}>`, и React вызовет её при отправке формы. Функция получит `FormData` с полями, у которых есть `name`. `useActionState` добавляет две вещи, которые в обработчике `onSubmit` пришлось бы вести вручную: результат отправки и флаг ожидания.
+- **Actions.** `startTransition` стал принимать асинхронные функции, а `useTransition` учитывает время их выполнения в `isPending`. В `<form action>` и `formAction` теперь можно передавать функцию. При отправке React передаёт ей `FormData` и после успешного завершения сбрасывает неуправляемые поля.
+- **Состояние действий.** `useActionState` хранит результат действия и признак ожидания. `useFormStatus` сообщает статус родительской формы. `useOptimistic` временно показывает ожидаемое состояние до завершения действия, затем UI снова опирается на подтверждённое значение.
+- **Чтение ресурсов.** `use(resource)` читает контекст или результат промиса в рендере. Его можно вызывать в условиях и циклах внутри компонента или хука. Пока промис ожидает, содержимое ближайшей границы `Suspense` может уступить место заглушке. Отклонённый промис обрабатывает граница ошибок.
+- **Порядок работы `Suspense`.** React может показать заглушку сразу после приостановки одного дочернего компонента. Остальные дочерние ветки обходятся отдельно, чтобы запустить их ленивые загрузки. В React 18 React сначала обходил эти ветки, а затем показывал заглушку.
+- **Refs и контекст.** Функциональные компоненты получают `ref` через props. Callback ref может вернуть функцию очистки, которую React вызовет при отключении ref. Объект контекста можно использовать как провайдер напрямую, в форме `<ThemeContext value={theme}>`.
+- **Метаданные и ресурсы.** React DOM переносит поддерживаемые `<title>`, `<meta>` и `<link>` из дерева компонентов в `<head>`. Появились управление порядком таблиц стилей через `precedence`, дедупликация асинхронных скриптов и функции `prefetchDNS`, `preconnect`, `preload` и `preinit`. Custom Elements получили поддержку присваивания props существующим DOM-свойствам.
+- **Удалённые API.** React 19 удалил `ReactDOM.render`, `unmountComponentAtNode`, `findDOMNode`, строковые refs и встроенные проверки через `propTypes`. У функциональных компонентов убрали поддержку `defaultProps`.
 
-Здесь `saveNote(text)` — функция приложения, которая возвращает промис и сообщает об ошибке через его отклонение. Пока она работает, кнопка выключена. При ошибке черновик остаётся в поле, после успешного сохранения поле очищается.
+[Анонс React 19](https://react.dev/blog/2024/12/05/react-19) · [Изменения совместимости и Suspense](https://react.dev/blog/2024/04/25/react-19-upgrade-guide)
 
-```jsx
-import { useActionState, useId, useState } from 'react';
+### React 19.1 — отладка и изменения React DOM
 
-function NoteForm({ saveNote }) {
-  const fieldId = useId();
-  const [draft, setDraft] = useState('');
-  const [message, submit, pending] = useActionState(async (_, formData) => {
-    const text = String(formData.get('note') ?? '').trim();
-    if (!text) return 'Введи текст заметки.';
+- **Стек владельцев.** `captureOwnerStack()` в режиме разработки показывает, какие компоненты создали текущий элемент. Стек компонентов описывает положение элемента в отрисованном дереве, а стек владельцев показывает, откуда он пришёл.
+- **ID и события.** `useId` начал возвращать идентификаторы, которые можно использовать в CSS-селекторах без экранирования двоеточий. Для `<dialog>` React добавил поддержку событий `beforetoggle` и `toggle`.
+- **Повторный рендер и тестовый API.** React поднял приоритет границ `Suspense`, которые рендерятся на клиенте, и уменьшил число временных объектов при повторных попытках рендера. `act` перестал по ошибке экспортироваться из production-сборки.
 
-    try {
-      await saveNote(text);
-      setDraft('');
-      return 'Заметка сохранена.';
-    } catch {
-      return 'Сохранить не удалось. Попробуй ещё раз.';
-    }
-  }, '');
+[Примечания к React 19.1](https://github.com/react/react/releases/tag/v19.1.0) · [`captureOwnerStack`](https://react.dev/reference/react/captureOwnerStack)
 
-  return (
-    <form action={submit}>
-      <label htmlFor={fieldId}>Текст заметки</label>
-      <textarea
-        id={fieldId}
-        name="note"
-        required
-        readOnly={pending}
-        value={draft}
-        onChange={event => setDraft(event.target.value)}
-      />
-      <button type="submit" disabled={pending}>
-        {pending ? 'Сохраняю…' : 'Сохранить'}
-      </button>
-      <p role="status">{message}</p>
-    </form>
-  );
-}
-```
+### React 19.2 — скрытые деревья, эффекты и профилирование
 
-`draft` здесь управляет значением поля. Это важно при ошибке: React может сбросить поля без `value`, если действие завершилось обычным возвратом, даже когда оно вернуло сообщение о неудаче. Если вынесешь кнопку в отдельный компонент внутри формы, она может читать `pending` через `useFormStatus()`. [Действия форм](https://react.dev/reference/react-dom/components/form) · [`useActionState`](https://react.dev/reference/react/useActionState) · [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus)
+- **`<Activity>`.** Новая граница сохраняет локальное состояние при скрытии поддерева. Скрытые компоненты продолжают получать обновления с меньшим приоритетом, а их эффекты очищаются. При возврате в режим `visible` React показывает сохранённое состояние и снова запускает эффекты.
+- **`useEffectEvent`.** Хук отделяет от эффекта колбэк, который читает актуальные props и state. Изменения этих значений сами по себе не перезапускают эффект через этот колбэк. Колбэк связан с эффектами того же компонента.
+- **React Performance Tracks.** В панели Performance появились дорожки React. Scheduler показывает приоритеты обновлений и работу планировщика, Components — рендер компонентов и выполнение эффектов.
+- **Формат `useId`.** Стандартный префикс снова изменился, теперь используется форма `_r_`. Получаемые идентификаторы совместимы с `view-transition-name` и именами XML 1.0. Формат идентификатора относится к реализации React.
 
-### Показать изменение сразу и снять его при ошибке
+[Анонс React 19.2](https://react.dev/blog/2025/10/01/react-19-2) · [React Performance Tracks](https://react.dev/reference/dev-tools/react-performance-tracks)
 
-По нажатию на «В избранном» кнопка сразу меняет вид. `useOptimistic` держит это временное значение, пока выполняется `persistFavorite`. В примере `result.favorite` хранит последнее подтверждённое значение.
+### React 19.3 — переходы, refs на фрагментах и Trusted Types
 
-```jsx
-import { useActionState, useOptimistic } from 'react';
+- **`<ViewTransition>`.** Компонент стал стабильным. React координирует браузерную анимацию между снимками DOM до и после обновления. Переход может активироваться при обновлении, помеченном как Transition, при изменении отложенного значения или при появлении содержимого `Suspense`. Тип перехода, заданный через `addTransitionType`, позволяет различать анимации. Имя общей анимации связывает снимки. Идентичность компонентов и их состояние определяет reconciliation.
+- **Refs для `<Fragment>`.** Ref на явном фрагменте теперь возвращает `FragmentInstance`. Он даёт доступ к операциям над группой DOM-элементов, в том числе к фокусу, событиям, измерениям и наблюдению, без добавления общего DOM-контейнера.
+- **Trusted Types.** React DOM поддерживает передачу типизированных значений Trusted Types в поддерживаемые DOM API с сохранением их типа.
 
-function FavoriteButton({ initialFavorite, persistFavorite }) {
-  const [result, toggle, pending] = useActionState(saveFavorite, {
-    favorite: initialFavorite,
-    message: '',
-  });
-  const [favorite, setOptimisticFavorite] = useOptimistic(result.favorite);
-
-  async function saveFavorite(previous) {
-    const next = !previous.favorite;
-    setOptimisticFavorite(next);
-
-    try {
-      await persistFavorite(next);
-      return { favorite: next, message: '' };
-    } catch {
-      return { ...previous, message: 'Не удалось сохранить изменение.' };
-    }
-  }
-
-  return (
-    <form action={toggle}>
-      <button type="submit" aria-pressed={favorite} disabled={pending}>
-        В избранном
-      </button>
-      <p role="status">{result.message}</p>
-    </form>
-  );
-}
-```
-
-При успехе действие возвращает новое подтверждённое значение. При ошибке действие возвращает прежнее, и кнопка возвращается к нему. Такой приём удобен для обратимых действий вроде добавления в избранное. [`useOptimistic`](https://react.dev/reference/react/useOptimistic)
-
-### Показать заглушку, пока данные загружаются
-
-В примере нажатие кнопки запускает `loadNotes()`, которая возвращает промис со списком `{ id, title }`. Компонент хранит этот промис в состоянии. `Suspense` показывает «Загружаю заметки…», пока `use(request)` ждёт результат. После загрузки на месте заглушки появляется список.
-
-```jsx
-import { Suspense, use, useState } from 'react';
-
-function NoteList({ request }) {
-  const { notes } = use(request);
-
-  if (notes === null) {
-    return <p role="status">Не удалось загрузить заметки. Попробуй ещё раз.</p>;
-  }
-
-  return <ul>{notes.map(note => <li key={note.id}>{note.title}</li>)}</ul>;
-}
-
-function NotesPanel({ loadNotes }) {
-  const [request, setRequest] = useState(null);
-
-  function load() {
-    setRequest(loadNotes().then(
-      notes => ({ notes }),
-      () => ({ notes: null })
-    ));
-  }
-
-  return (
-    <>
-      <button type="button" onClick={load}>Загрузить заметки</button>
-      {request && (
-        <Suspense fallback={<p role="status">Загружаю заметки…</p>}>
-          <NoteList request={request} />
-        </Suspense>
-      )}
-    </>
-  );
-}
-```
-
-Запрос создаётся при клике. Между рендерами React читает тот же промис, пока пользователь снова не нажмёт кнопку. Если запрос завершится ошибкой, пример превращает её в результат `{ notes: null }` и показывает сообщение. С React 19 заглушка может появиться до того, как React закончит обход остальных компонентов под той же границей. Если список и боковая панель могут загружаться независимо, оберни их в отдельные границы. [`use`](https://react.dev/reference/react/use) · [Что изменилось в `Suspense`](https://react.dev/blog/2024/04/25/react-19-upgrade-guide#improvements-to-suspense)
-
-### Передать ref через компонент
-
-Кнопка переводит фокус в поле, которое отрисовывает дочерний компонент. В React 19 `SearchInput` принимает `ref` как обычный проп и передаёт его в `input`. В React 18 этот же компонент пришлось бы обернуть в `forwardRef`.
-
-```jsx
-import { useRef } from 'react';
-
-function SearchInput({ ref }) {
-  return (
-    <label>
-      Поиск
-      <input ref={ref} type="search" />
-    </label>
-  );
-}
-
-function SearchBox() {
-  const inputRef = useRef(null);
-
-  return (
-    <>
-      <button type="button" onClick={() => inputRef.current?.focus()}>
-        Перейти к поиску
-      </button>
-      <SearchInput ref={inputRef} />
-    </>
-  );
-}
-```
-
-Похожее сокращение появилось у контекста: вместо `<ThemeContext.Provider value={theme}>` можно написать `<ThemeContext value={theme}>`. Чтение через `useContext(ThemeContext)` работает так же. [Ref как проп](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop) · [Контекст](https://react.dev/reference/react/createContext)
-
-### React 19.1: найти, где создан элемент
-
-Представь, что экран передал кнопку в компонент разметки через `children`. Обычный стек компонентов покажет, где кнопка находится в дереве на экране. `captureOwnerStack()` в режиме разработки помогает найти экран, который создал её как `<SaveButton />`. [`captureOwnerStack`](https://react.dev/reference/react/captureOwnerStack)
-
-### Когда черновик сохраняется, а когда сбрасывается
-
-`<Activity>` появился в React 19.2. Введи черновик, скрой редактор и открой его снова. Текст останется в поле.
-
-```jsx
-import { Activity, useState } from 'react';
-
-function Editor() {
-  const [draft, setDraft] = useState('');
-
-  return (
-    <label>
-      Черновик
-      <textarea value={draft} onChange={event => setDraft(event.target.value)} />
-    </label>
-  );
-}
-
-function EditorPanel() {
-  const [visible, setVisible] = useState(true);
-
-  return (
-    <>
-      <button type="button" aria-expanded={visible} onClick={() => setVisible(value => !value)}>
-        Редактор
-      </button>
-      <Activity mode={visible ? 'visible' : 'hidden'}>
-        <Editor />
-      </Activity>
-    </>
-  );
-}
-```
-
-При `mode="hidden"` редактор скрыт, его эффекты очищаются, а черновик остаётся в состоянии. При `visible && <Editor />` редактор удаляется, и при повторном открытии создаётся с пустым черновиком. Если ты переключаешь саму заметку и для каждой нужен новый редактор, передай `key={note.id}`. [`Activity`](https://react.dev/reference/react/Activity) · [Сохранение и сброс состояния](https://react.dev/learn/preserving-and-resetting-state)
-
-### Как прочитать актуальные данные без переподписки
-
-Представь уведомления из чата. При смене комнаты нужно отписаться от старой и подписаться на новую. При смене языка достаточно показать следующее уведомление на новом языке. Для этого в React 19.2 появился `useEffectEvent`. В примере `subscribeToRoom` возвращает функцию отписки.
-
-```jsx
-import { useEffect, useEffectEvent } from 'react';
-
-function RoomUpdates({ roomId, locale, subscribeToRoom, announce }) {
-  const onMessage = useEffectEvent(message => {
-    announce(message, locale);
-  });
-
-  useEffect(() => {
-    return subscribeToRoom(roomId, message => onMessage(message));
-  }, [roomId, subscribeToRoom]);
-
-  return null;
-}
-```
-
-`roomId` и `subscribeToRoom` определяют подписку и остаются зависимостями эффекта. `locale` используется при получении сообщения: `onMessage` читает его актуальное значение. [`useEffectEvent`](https://react.dev/reference/react/useEffectEvent)
-
-### Анимировать смену содержимого
-
-В React 19.3 стабилизировали `<ViewTransition>`. При раскрытии заметки браузер плавно меняет прежний вид карточки на новый. Это особенно заметно, когда вместе с текстом меняется высота карточки.
-
-1. `setExpanded` меняет содержимое карточки.
-2. `startTransition` помечает обновление, а `<ViewTransition>` указывает React, какую часть интерфейса анимировать.
-3. React запускает браузерный View Transition API, и браузер анимирует снимки карточки до и после обновления.
-
-```jsx
-import { startTransition, useId, useState, ViewTransition } from 'react';
-
-function Preview() {
-  const [expanded, setExpanded] = useState(false);
-  const previewId = useId();
-
-  function toggleDetails() {
-    startTransition(() => setExpanded(current => !current));
-  }
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={previewId}
-        onClick={toggleDetails}
-      >
-        {expanded ? 'Скрыть подробности' : 'Показать подробности'}
-      </button>
-      <ViewTransition>
-        <article id={previewId}>
-          <h3>План на пятницу</h3>
-          {expanded && <p>Проверить черновик и отправить его команде.</p>}
-        </article>
-      </ViewTransition>
-    </>
-  );
-}
-```
-
-Кнопка сохраняет фокус, а карточка раскрывается и в браузере без View Transition API. Чтобы отключить движение для пользователей с соответствующей настройкой, добавь CSS.
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-```
-
-Одинаковое `name` у двух границ может связать снимки для перехода, например от миниатюры к большой карточке. За сохранение состояния самого компонента по-прежнему отвечают его тип, ключ и место в дереве. [`ViewTransition`](https://react.dev/reference/react/ViewTransition) · [Переход между двумя элементами](https://react.dev/reference/react/ViewTransition#animating-a-shared-element)
+[Анонс React 19.3](https://react.dev/blog/2026/09/09/react-19-3) · [`ViewTransition`](https://react.dev/reference/react/ViewTransition) · [`Fragment`](https://react.dev/reference/react/Fragment)
 
 ## Изменения в процессе рендера и в движке
 
-| Версия | Как смотреть на изменение |
+| Версия | Что изменилось |
 | --- | --- |
-| React 16 | Fiber и базовые правила идентичности. Тип и ключ среди соседей определяют, сохранится ли состояние. |
-| React 17 | Внутренние `lanes` и более независимые корни. В браузере заметны изменения делегирования событий и времени очистки эффектов. |
-| React 18 | React группирует больше обновлений, может прервать несрочный render, а серверный HTML гидратируется по границам. |
-| React 19 | Меняется момент показа заглушки, появляется управление скрытым поддеревом и анимация между состояниями DOM. |
+| React 16 | Появился Fiber. В 16.8 функциональные компоненты получили состояние и эффекты через хуки. React сопоставляет дочерние элементы по типу и ключу или позиции. |
+| React 17 | Внутри Fiber появились `lanes` для учёта групп работы. Делегирование событий перенесли на контейнеры отдельных корней, а очистку обычных эффектов при размонтировании сделали асинхронной. |
+| React 18 | Новый корень расширил автоматическую группировку обновлений. Transition открыл доступ к прерываемому рендеру для менее срочной работы. |
+| React 19 | Изменился порядок показа заглушки `Suspense`. Появились границы `Activity` с сохранением состояния и `ViewTransition` для анимации между состояниями DOM. |
 
 ## Новые хуки
 
-| Хук | С версии | Когда использовать |
+| Хук | С версии | Что добавилось |
 | --- | --- | --- |
-| `useId()` | 18 | Связать `label` и поле через `htmlFor` и `id` или поле и подсказку через `aria-describedby`. Для `key` в списке бери ID из данных. |
-| `useTransition()` | 18 | Пометить своё обновление как менее срочное и получить `isPending`. Например, при переключении тяжёлой вкладки оставить текущий экран доступным, пока готовится следующий. |
-| `useDeferredValue(value)` | 18 | Дать тяжёлому поддереву предыдущую версию значения, пока React готовит новый результат. Подходит для списка, который зависит от быстро меняющегося поля ввода. |
-| `useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)` | 18 | Читать текущее состояние внешнего хранилища или браузерного API и подписаться на его изменения. |
-| `useInsertionEffect(setup, deps)` | 18 | Вставлять стили из библиотеки CSS-in-JS до запуска эффектов, которые измеряют разметку. В прикладном компоненте для подписок обычно нужен `useEffect`, для синхронного измерения DOM — `useLayoutEffect`. |
-| `useActionState(action, initialState)` | 19 | Хранить результат асинхронного действия, например сообщение после сохранения заметки, и узнать, выполняется ли оно сейчас. |
-| `useFormStatus()` из `react-dom` | 19 | Узнать статус ближайшей родительской формы из дочернего компонента. Например, отключить кнопку, пока форма отправляется. |
-| `useOptimistic(value, updateFn?)` | 19 | Временно показать ожидаемый результат действия, например сразу отметить запись как избранную. Подтверждённое состояние обнови после успешного ответа. |
-| `useEffectEvent(callback)` | 19.2 | Читать актуальные props и state в колбэке, который вызывается из эффекта. Например, использовать текущий язык в уведомлении без переподписки на комнату. |
+| `useId()` | 18 | Генерация идентификаторов для связей между DOM-элементами. В 19.1 и 19.2 изменился формат этих идентификаторов. |
+| `useTransition()` | 18 | Пометка менее срочных обновлений и флаг `isPending`. В 19 флаг также отслеживает выполнение асинхронного действия. |
+| `useDeferredValue(value)` | 18 | Отложенная версия значения, которую React может обновлять прерываемым рендером. В 19 добавили необязательный `initialValue` для первого рендера. |
+| `useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)` | 18 | Подписка на внешний источник данных и чтение его согласованного снимка. |
+| `useInsertionEffect(setup, deps)` | 18 | Вставка стилей CSS-in-JS до запуска эффектов измерения разметки. |
+| `useActionState(action, initialState)` | 19 | Состояние результата действия и флаг его выполнения. |
+| `useFormStatus()` из `react-dom` | 19 | Доступ к статусу ближайшей родительской формы. |
+| `useOptimistic(value, updateFn?)` | 19 | Временное значение состояния, которое React показывает, пока выполняется действие. |
+| `useEffectEvent(callback)` | 19.2 | Колбэк для эффектов, который читает актуальные значения props и state. |
 
-Если ты вызываешь setter для тяжёлого обновления, выбирай `useTransition`. Если получаешь значение как prop или используешь его одновременно в срочной и отложенной части интерфейса, подойдёт `useDeferredValue`. Оба варианта есть в [примере отзывчивого поиска](#тяжёлый-список-рядом-с-полем-ввода). Действия форм разобраны в [примере сохранения заметки](#сохранить-заметку-и-обработать-отказ).
-
-В React 19 `useTransition` также отслеживает ожидание асинхронного действия. Если setter после `await` тоже должен запустить отложенный рендер, оберни его в отдельный `startTransition`. [Асинхронные действия и обновления после `await`](https://react.dev/reference/react/useTransition#react-doesnt-treat-my-state-update-after-await-as-a-transition)
-
-В React 19 также появился `use(resource)`. Он читает контекст или результат промиса в рендере. Для `use` допустимы вызовы в условиях и циклах внутри компонента или хука. Пока промис ожидает, нужная часть экрана может показать заглушку через `Suspense`. [Пример с загрузкой заметок](#показать-заглушку-пока-данные-загружаются) · [Справочник хуков React](https://react.dev/reference/react/hooks) · [API `use`](https://react.dev/reference/react/use)
+[Новые хуки React 18](https://react.dev/blog/2022/03/29/react-v18#new-hooks) · [Справочник хуков React](https://react.dev/reference/react/hooks) · [Асинхронные действия и обновления после `await`](https://react.dev/reference/react/useTransition#react-doesnt-treat-my-state-update-after-await-as-a-transition)
 
 ## Когда появились эти возможности
 
