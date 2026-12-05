@@ -32,6 +32,7 @@ errors.md
 javascript-modern.md
 practice.md
 typescript.md
+typescript-versions.md
 css_basics.md
 css_attr_selector.md
 web-platform.md
