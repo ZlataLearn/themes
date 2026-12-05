@@ -227,7 +227,7 @@
 
 ## [Версии React](react-versions.md)
 
-[React 16.8–16.14](react-versions.md#react-1681614) · [React 17](react-versions.md#react-17) · [React 18](react-versions.md#react-18) · [React 19](react-versions.md#react-19) · [Патчи React 19 для серверных пакетов](react-versions.md#патчи-react-19-для-серверных-пакетов)
+[React 16.8–16.14 — хуки и JSX](react-versions.md#react-1681614--хуки-и-jsx) · [React 17 — события и поэтапное обновление](react-versions.md#react-17--события-и-поэтапное-обновление) · [React 18 — обновления интерфейса и эффекты](react-versions.md#react-18--обновления-интерфейса-и-эффекты) · [React 19 — формы, refs и серверные компоненты](react-versions.md#react-19--формы-refs-и-серверные-компоненты) · [Справочник по остальным релизам](react-versions.md#справочник-по-остальным-релизам)
 
 ## [React 18 и 19](react-modern.md)
 
