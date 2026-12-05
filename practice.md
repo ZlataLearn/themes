@@ -1,26 +1,26 @@
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-[Назад](README.md)<br />**Содержание**
+<!-- START contents -->
+[К оглавлению курса](README.md)
 
-- [Практика](#%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B0)
-  - [Объекты](#%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D1%8B)
-    - [Неглубокое копирование](#%D0%BD%D0%B5%D0%B3%D0%BB%D1%83%D0%B1%D0%BE%D0%BA%D0%BE%D0%B5-%D0%BA%D0%BE%D0%BF%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5)
-    - [Глубокое копирование](#%D0%B3%D0%BB%D1%83%D0%B1%D0%BE%D0%BA%D0%BE%D0%B5-%D0%BA%D0%BE%D0%BF%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5)
-    - [Глубокая проверка эквивалентности](#%D0%B3%D0%BB%D1%83%D0%B1%D0%BE%D0%BA%D0%B0%D1%8F-%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0-%D1%8D%D0%BA%D0%B2%D0%B8%D0%B2%D0%B0%D0%BB%D0%B5%D0%BD%D1%82%D0%BD%D0%BE%D1%81%D1%82%D0%B8)
-    - [`defineProperty`](#defineproperty)
-  - [Замыкания](#%D0%B7%D0%B0%D0%BC%D1%8B%D0%BA%D0%B0%D0%BD%D0%B8%D1%8F)
-    - [Сумма двух чисел](#%D1%81%D1%83%D0%BC%D0%BC%D0%B0-%D0%B4%D0%B2%D1%83%D1%85-%D1%87%D0%B8%D1%81%D0%B5%D0%BB)
-  - [Контекст](#%D0%BA%D0%BE%D0%BD%D1%82%D0%B5%D0%BA%D1%81%D1%82)
-    - [Список ключей объекта](#%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA-%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%B9-%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D0%B0)
-  - [Функции высшего порядка](#%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D0%B8-%D0%B2%D1%8B%D1%81%D1%88%D0%B5%D0%B3%D0%BE-%D0%BF%D0%BE%D1%80%D1%8F%D0%B4%D0%BA%D0%B0)
-    - [Логгер](#%D0%BB%D0%BE%D0%B3%D0%B3%D0%B5%D1%80)
-  - [Конструкторы](#%D0%BA%D0%BE%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D0%BE%D1%80%D1%8B)
-    - [Счетчик](#%D1%81%D1%87%D0%B5%D1%82%D1%87%D0%B8%D0%BA)
-    - [Счетчик + chaining](#%D1%81%D1%87%D0%B5%D1%82%D1%87%D0%B8%D0%BA--chaining)
-  - [Прототипы](#%D0%BF%D1%80%D0%BE%D1%82%D0%BE%D1%82%D0%B8%D0%BF%D1%8B)
-    - [toString объектов](#tostring-%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D0%BE%D0%B2)
+**Содержание**
 
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+- [Объекты](#объекты)
+  - [Неглубокое копирование](#неглубокое-копирование)
+  - [Глубокое копирование](#глубокое-копирование)
+  - [Глубокая проверка эквивалентности](#глубокая-проверка-эквивалентности)
+  - [`defineProperty`](#defineproperty)
+- [Замыкания](#замыкания)
+  - [Сумма двух чисел](#сумма-двух-чисел)
+- [Контекст](#контекст)
+  - [Список ключей объекта](#список-ключей-объекта)
+- [Функции высшего порядка](#функции-высшего-порядка)
+  - [Логгер](#логгер)
+- [Конструкторы](#конструкторы)
+  - [Счетчик](#счетчик)
+  - [Счетчик + chaining](#счетчик--chaining)
+- [Прототипы](#прототипы)
+  - [toString объектов](#tostring-объектов)
+
+<!-- END contents -->
 
 # Практика
 
@@ -56,11 +56,7 @@ console.log(newObject, object); // выведет одинаковые объе�
 
 Реализуйте функцию глубокого копирования объектов. Она должна возвращать копию объекта, получая аргументом исходный объект. 
 
-> Проверить, что значение является объектом, можно с помощью `instanceof`: 
->
-> ```javascript
-> if (someValue instanceof Object) {...}
-> ```
+> Для этого упражнения ограничьтесь обычными объектами, массивами и примитивами без циклов. Проверьте `value !== null && typeof value === 'object'`, а массив определите через `Array.isArray`. В прикладном коде см. [ограничения `structuredClone`](objects.md#собственные-свойства-и-глубокое-копирование).
 
 Пример использования:
 
@@ -116,24 +112,19 @@ sum(10)(30); // 40
 
 ### Список ключей объекта
 
-Реализуйте функцию, которая для любого объекта (через контекст) будет отдавать массив со всеми его ключами:
+Реализуйте функцию, которая для любого объекта (через контекст) будет отдавать массив с собственными перечисляемыми строковыми ключами:
 
 ```javascript
-function getKeys() {...}
-
-const obj = {
-  // какие-то свойства
-  getKeys
-};
-                    
-obj.getKeys(); // => []
+// Реализуйте getKeys перед вызовом.
+const obj = { name: 'Dobby' };
+getKeys.call(obj); // ['name']
 ```
 
 ## Функции высшего порядка
 
 ### Логгер
 
-Реализуйте функцию, которая модифицирует любые другие функции, добавляя логгирование с помощью `console.log`.
+Реализуйте обёртку, которая логирует аргументы и результат синхронного вызова. Передайте исходный `this` через `Reflect.apply` и верните результат. Сравнение в примере рассчитано на простые объекты без циклов.
 
 ```javascript
 const sum = withLogger((a, b, c) => {
@@ -151,14 +142,14 @@ console.log(s === 6); // true
 // или
 
 const objectsAreEqual = withLogger(function objectsAreEqual(left, right) {
-  for (key in left) {
-    if (!(key in right)) {
+  for (const key of Object.keys(left)) {
+    if (!Object.hasOwn(right, key)) {
       return false;
     }
   }
 
-  for (key in right) {
-    if (!(key in left)) {
+  for (const key of Object.keys(right)) {
+    if (!Object.hasOwn(left, key)) {
       return false;
     }
 
@@ -166,7 +157,7 @@ const objectsAreEqual = withLogger(function objectsAreEqual(left, right) {
     const rightOne = right[key];
 
     if (leftOne !== rightOne) {
-      if ([leftOne, rightOne].every((value) => value instanceof Object)) {
+      if ([leftOne, rightOne].every(value => value !== null && typeof value === 'object')) {
         if (!objectsAreEqual(leftOne, rightOne)) {
           return false;
         }
@@ -225,5 +216,4 @@ counter.increment(10).decrement(5).getValue(); // 7
 
 ### toString объектов
 
-Сделайте так, чтобы все объекты при приведении к строке давали человекочитаемое представление. Формат вывода не важен.
-
+Задайте собственный `toString` одному объекту или отдельному классу. Проверьте результат `String(value)`. Оставьте `Object.prototype` без изменений.

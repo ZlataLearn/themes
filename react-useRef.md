@@ -1,60 +1,37 @@
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-[Назад](README.md)<br />**Содержание**
+<!-- START contents -->
+[К оглавлению курса](README.md)
 
-- [useRef](#useref)
-  - [Определение](#%D0%BE%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5)
-  - [Когда используется](#%D0%BA%D0%BE%D0%B3%D0%B4%D0%B0-%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D1%83%D0%B5%D1%82%D1%81%D1%8F)
-  - [API](#api)
-    - [Принимает](#%D0%BF%D1%80%D0%B8%D0%BD%D0%B8%D0%BC%D0%B0%D0%B5%D1%82)
-    - [Возвращает](#%D0%B2%D0%BE%D0%B7%D0%B2%D1%80%D0%B0%D1%89%D0%B0%D0%B5%D1%82)
-    - [Использование](#%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5)
-  - [Примеры](#%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D1%8B)
+**Содержание**
 
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+- [Доступ к DOM](#доступ-к-dom)
+- [Передача ref компоненту](#передача-ref-компоненту)
 
-# useRef
+<!-- END contents -->
 
-## Определение
+# Хук useRef
 
-**useRef** – хук для получения ссылки на DOM-элемент.
+`useRef(initialValue)` даёт объект `{ current }`, который сохраняет идентичность между рендерами. Изменение `current` не запрашивает рендер. Для данных, от которых зависит JSX, используйте состояние.
 
-## Когда используется
+## Доступ к DOM
 
-Когда помимо отрисовки нам нужно как-то взаимодействовать с элементами, которые вернул компонент, например:
+```jsx
+import { useRef } from 'react';
 
-* Фокусировка
-* Скролл
-* Получение положения на странице
-
-## API
-
-### Принимает
-
-1. Исходное значение
-
-### Возвращает
-
-Объект, в котором есть поле `current`, где хранится значение. Объект всегда один, ссылка на него каждый раз одинаковая.
-
-### Использование
-
-Если передать полученный объект любому элементу в атрибут `ref`, в `current` после отрисовки сохранится ссылка на этот элемент в DOM.
-
-## Примеры
-
-```javascript
-const Focusable = () => {
-    const inputRef = useRef();
-    const onClick = () => inputRef.current.focus();
-    return (
-		<div>
-			<input ref={inputRef} />
-			<button onClick={onClick}>focus</button>
-		</div>
-    );
+export function Search() {
+  const inputRef = useRef(null);
+  return (
+    <>
+      <label>Поиск <input ref={inputRef} /></label>
+      <button onClick={() => inputRef.current?.focus()}>Перейти к поиску</button>
+    </>
+  );
 }
 ```
 
+React присваивает узел в `current` на стадии commit и сбрасывает ссылку при удалении узла. В рендере избегайте чтения и записи ref, кроме предсказуемой однократной инициализации. DOM-операции обычно выполняются в обработчике или эффекте.
 
+## Передача ref компоненту
 
+В React 19 функция-компонент может получить `ref` через props и передать его дальше. В React 18 для такого публичного API используют `forwardRef`. С `useImperativeHandle` можно вернуть только нужные клиенту методы, например `focus`.
+
+[useRef в документации React](https://react.dev/reference/react/useRef) · [Управление DOM через refs](https://react.dev/learn/manipulating-the-dom-with-refs)
