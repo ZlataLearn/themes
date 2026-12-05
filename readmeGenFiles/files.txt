@@ -53,6 +53,7 @@ react-useContext.md
 react-useReducer.md
 react-custom-hooks.md
 react-components-classes.md
+react-versions.md
 react-modern.md
 redux.md
 db.md

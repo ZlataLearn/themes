@@ -225,6 +225,10 @@
 
 [Состояние и контекст this](react-components-classes.md#состояние-и-контекст-this) · [Жизненный цикл](react-components-classes.md#жизненный-цикл) · [Граница ошибок](react-components-classes.md#граница-ошибок)
 
+## [Версии React](react-versions.md)
+
+[React 16.8–16.14](react-versions.md#react-1681614) · [React 17](react-versions.md#react-17) · [React 18](react-versions.md#react-18) · [React 19](react-versions.md#react-19) · [Патчи React 19 для серверных пакетов](react-versions.md#патчи-react-19-для-серверных-пакетов)
+
 ## [React 18 и 19](react-modern.md)
 
 [React 18](react-modern.md#react-18) · [React 19 и формы](react-modern.md#react-19-и-формы) · [React 19.2, 19.3 и Compiler](react-modern.md#react-192-193-и-compiler) · [Серверный рендеринг и Server Components](react-modern.md#серверный-рендеринг-и-server-components)
